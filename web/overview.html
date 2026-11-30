@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路医生 RoadSense · 巡检总览</title>
+<link rel="stylesheet" href="ui/console.css">
+<link rel="stylesheet" href="ui/brand.css">
+</head>
+<body>
+<header class="mast"><div class="wrap mast-inner">
+<a class="brand" href="#overview" aria-label="路医生巡检总览"><span class="brandmark" aria-hidden="true"></span>路医生 <small>RoadSense</small></a>
+<nav aria-label="主导航"><a id="nav-home" href="#overview">巡检总览</a><a id="nav-map" href="local-preview/index.html?source=snapshot">病害地图</a><a id="nav-archive" href="#archive">病害档案</a></nav>
+<span class="source"><i></i><span id="source-label">正在读取</span></span>
+</div></header>
+<main class="wrap">
+<section class="hero" id="hero" aria-labelledby="home-title">
+<div class="hero-copy"><h1 id="home-title">道路巡检总览</h1><p class="hero-desc">查看道路病害分布，追溯每一次现场观测。</p><a class="primary" id="hero-map" href="local-preview/index.html?source=snapshot"><span data-icon="map"></span>打开病害地图<span data-icon="arrow"></span></a></div>
+<figure id="scene">
+  <div class="photo-window scene-layer is-current" data-scene="132" aria-hidden="false"><div class="field-frame">
+    <img src="ui/field-road.jpg" alt="弯道路面龟裂">
+    <div class="detection" style="left:41.0156%;top:24.0234%;width:40.9912%;height:30.9896%"><span><b>D20</b> · 龟裂</span></div>
+  </div></div>
+  <div class="photo-window scene-layer wide-annotation" data-scene="018" aria-hidden="true"><div class="field-frame">
+    <img src="ui/road-scenes/018.webp" alt="人行横道上的横向和纵向裂缝">
+    <div class="detection" style="left:0.0244%;top:52.0182%;width:87.9639%;height:11.9792%"><span><b>D10</b> · 横向裂缝</span></div>
+    <div class="detection" style="left:47.0215%;top:32.0312%;width:9.9854%;height:23.9583%"><span><b>D00</b> · 纵向裂缝</span></div>
+  </div></div>
+  <div class="photo-window scene-layer wide-annotation" data-scene="039" aria-hidden="true"><div class="field-frame">
+    <img src="ui/road-scenes/039.webp" alt="树影下的纵向裂缝">
+    <div class="detection" style="left:43.0176%;top:29.0365%;width:21.9727%;height:30.9570%"><span><b>D00</b> · 纵向裂缝</span></div>
+  </div></div>
+  <div class="photo-window scene-layer wide-annotation" data-scene="069" aria-hidden="true"><div class="field-frame">
+    <img src="ui/road-scenes/069.webp" alt="斜阳下的网状龟裂">
+    <div class="detection" style="left:0.0244%;top:39.0299%;width:99.9756%;height:33.9844%"><span><b>D20</b> · 龟裂</span></div>
+  </div></div>
+<figcaption>自采标注图 · ICT_000132</figcaption></figure>
+</section>
+<section id="gallery" class="gallery" aria-label="道路现场影像轮播">
+  <div class="gallery-heading"><h2>巡检影像</h2><button type="button" id="play-scenes" aria-label="暂停轮播">Ⅱ 暂停</button></div>
+  <div class="scene-strip" aria-label="选择现场照片">
+    <button type="button" aria-current="true" data-id="132"><img src="ui/road-scenes/132-thumb.webp" alt="">弯道龟裂</button>
+    <button type="button" data-id="018"><img src="ui/road-scenes/018-thumb.webp" alt="">人行横道</button>
+    <button type="button" data-id="039"><img src="ui/road-scenes/039-thumb.webp" alt="">树影路段</button>
+    <button type="button" data-id="069"><img src="ui/road-scenes/069-thumb.webp" alt="">路面裂纹</button>
+  </div>
+  <p class="gallery-cue">点缩略图可停在该处路面，框上的颜色与地图病害图例一致。</p>
+</section>
+<div id="notice" class="notice" role="status" hidden></div>
+<nav class="work-links" aria-label="巡检作业">
+  <a class="work-upload" href="desk.html#upload"><strong>行程上传</strong><small>导入视频与轨迹</small><span aria-hidden="true">↗</span></a>
+  <a class="work-review" href="desk.html#review"><strong>候选复核</strong><small>并排比对两份档案</small><span aria-hidden="true">↗</span></a>
+  <a class="work-orders" href="desk.html#orders"><strong>养护工单</strong><small>记录等级与处理进度</small><span aria-hidden="true">↗</span></a>
+</nav>
+<section id="overview" aria-label="巡检统计">
+<div class="section-head"><h2>巡检概况</h2><span class="muted caption" id="last-update"></span></div>
+<div class="stats">
+<div class="stat"><span class="iconbox" data-icon="layers"></span><div><span>病害档案</span><div class="metric"><b id="total">—</b> 处</div></div></div>
+<div class="stat"><span class="iconbox" data-icon="scan"></span><div><span>累计观测</span><div class="metric"><b id="observations">—</b> 次</div></div></div>
+<div class="stat"><span class="iconbox" data-icon="pin"></span><div><span>已定位病害</span><div class="metric"><b id="located">—</b> 处</div></div></div>
+<div class="stat"><span class="iconbox" data-icon="image"></span><div><span>附现场图档案</span><div class="metric"><b id="photos">—</b> 份</div></div></div>
+</div></section>
+<div class="panels">
+<section class="card records"><div class="card-head"><h2 id="records-title">最近病害档案</h2><a class="link" id="all-link" href="#archive">全部档案 <span data-icon="arrow"></span></a></div>
+<div id="tools" class="tools" hidden><label><span>查找档案</span><input id="search" type="search" placeholder="输入编号、名称或类别代码"></label><label><span>病害类别</span><select id="type-choice"><option value="">全部类别</option></select></label><button id="export" class="outline" type="button">导出 CSV</button></div>
+<div class="table-scroll"><table><thead><tr><th>病害档案</th><th>最近观测</th><th>定位</th><th><span class="sr">详情</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="empty" class="empty" hidden>当前没有符合条件的档案。</p><p id="archive-count" class="table-foot" hidden></p>
+</section>
+<section class="card breakdown" id="breakdown"><div class="card-head"><h2>病害类型分布</h2><span class="caption">按档案数</span></div>
+<div id="distribution"></div>
+<p class="distribution-tip">点选上方类别，可直接查看对应档案。</p>
+</section></div>
+<details class="overview-guide"><summary><i class="guide-sign sign-route" aria-hidden="true"></i>巡检工作台怎么用？</summary>
+<div><p><b>从点位找现场</b>进入病害地图，选择类别或日期。点位颜色对应地图图例；点开标记可查看现场图。</p>
+<p><b>从编号找记录</b>打开病害档案，输入编号或病害名称。导出 CSV 时只包含当前筛选结果。</p>
+<p><b>从证据到工单</b>拿不准是否重复时，进入候选复核选两份档案比对。需要养护跟进时，从档案详情进入工单。</p></div></details>
+</main>
+<footer class="wrap"><span>路医生 <b>RoadSense</b></span><span>道路巡检工作台</span></footer>
+<dialog id="detail" aria-labelledby="detail-title"><div class="dialog-head"><span class="kicker dark">病害档案</span><button class="close" id="close" aria-label="关闭档案">×</button></div><h2 id="detail-title"></h2><p id="detail-msg" role="status"></p><div id="detail-body"></div></dialog>
+<script src="config.js"></script><script src="ui/snapshot.js"></script><script src="ui/inspection-state.js"></script><script src="ui/console.js"></script><script src="ui/gallery.js"></script>
+</body></html>

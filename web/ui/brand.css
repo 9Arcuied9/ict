@@ -1,0 +1,60 @@
+/* The map filter panel is the reference surface for the inspection UI. */
+:root {
+  --panel-sage: #f5f7f0;
+  --header-sage: #eaf0e4;
+  --brand-sage: #c1d5b4;
+  --active-sage: #68835f;
+  --hover-sage: #d8e7ce;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #293530;
+  font: 750 21px/1 "Microsoft YaHei", "PingFang SC", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Small wayfinding symbols accompany the guide headings. */
+.guide-sign {position:relative;display:inline-block;flex:none;width:25px;height:25px}
+.sign-route {border-radius:5px;background:#365742;box-shadow:inset 0 0 0 2px #365742,inset 0 0 0 3px #dce8d4}
+.sign-route::before {content:"";position:absolute;left:8px;top:11px;width:8px;height:7px;border-left:2px solid white;border-top:2px solid white;transform:skewY(-24deg)}
+.sign-route::after {content:"";position:absolute;left:14px;top:6px;border:4px solid transparent;border-left-color:white;transform:rotate(-22deg)}
+.sign-fork {width:21px;height:21px;margin:2px;background:#edce84;border:2px solid #51472c;transform:rotate(45deg);border-radius:3px}
+.sign-fork::before {content:"⑂";display:block;color:#443e2c;font:700 17px/18px Arial;text-align:center;transform:rotate(-45deg)}
+.sign-cone {background:linear-gradient(#ae633f 35%,#fff6db 35% 50%,#b76d45 50% 69%,#fff6db 69% 79%,#a46141 79%);clip-path:polygon(42% 3%,58% 3%,85% 81%,96% 81%,100% 98%,0 98%,4% 81%,15% 81%)}
+
+.brandmark {
+  position: relative;
+  width: 35px;
+  height: 33px;
+  flex: none;
+  border-radius: 7px;
+  background: var(--brand-sage);
+}
+.brandmark::before, .brandmark::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 10px;
+  width: 4px;
+  height: 22px;
+  background: #243039;
+  transform: skew(-19deg);
+}
+.brandmark::after {
+  left: 20px;
+  background: linear-gradient(#243039 0 37%, transparent 37% 47%, #243039 47%);
+}
+
+.brand small {
+  color: #48524a;
+  font: 700 17px/1 Arial, sans-serif;
+  letter-spacing: -.04em;
+}
+
+@media (max-width: 560px) {
+  .brand { gap: 6px; font-size: 18px; }
+  .brand small { font-size: 14px; }
+}

@@ -1,0 +1,88 @@
+html body{height:100dvh;display:grid;grid-template:"mast mast" 64px "panel map" minmax(0,1fr)/300px minmax(0,1fr);color:#203d32;background:var(--panel-sage);font:14px/1.6 Inter,"Microsoft YaHei",sans-serif}.map-mast{grid-area:mast;background:var(--header-sage);color:#303b38;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:14px}.map-mast nav a{color:#45554d;text-decoration:none}.map-mast nav a:hover{text-decoration:underline}.map-mast nav{display:flex;gap:19px}.map-mast nav a{font-size:13px}
+#panel{padding:20px;background:var(--panel-sage);border-color:#c8cdce}#panel h1{font-size:23px;color:#244635;margin:0 0 15px}#panel label{color:#4e6456;font-size:12px;font-weight:600}#panel select,#panel input[type=date],#panel input[type=file]{padding:8px;font:inherit;border:1px solid #bfcbc1;border-radius:6px;background:#fff;color:#203d32;max-width:100%}#panel .row{margin:14px 0}#panel input{accent-color:#42684e}#archives ul>li{padding:7px 0;margin:0;border-bottom:1px solid #e1e6df}#archives a,.info a{color:#215f4a}#archives details{width:100%}#archives summary{font-weight:600;cursor:pointer}#archives .info{padding:8px}#panel button,.info button{border:1px solid #b7cbbd;background:#eff5eb;border-radius:5px;padding:5px 9px;color:#254b38;cursor:pointer}#msg,#dataError{padding:9px;background:#f4f0dc;border-radius:5px}
+html body .damage-type-legend{z-index:4;border-radius:9px;padding:10px 14px;box-shadow:0 4px 14px #263b2d12;max-width:95%}
+.coord-plot{grid-area:map;position:relative;z-index:1;overflow:hidden;background-color:#e5ebe0;background-image:linear-gradient(#768e7526 1px,transparent 1px),linear-gradient(90deg,#768e7526 1px,transparent 1px),radial-gradient(#758e6c50 1px,transparent 1px);background-size:80px 80px,80px 80px,16px 16px;min-width:0}.plot-name,.plot-note,.plot-empty{position:absolute;padding:6px 12px;background:#fffffff0;border:1px solid #d0dccf;border-radius:6px;color:#384e5b;font-size:12px}.plot-name{left:16px;top:16px;font-weight:bold}.plot-note{left:16px;bottom:16px}.plot-empty{left:50%;top:50%;transform:translate(-50%,-50%)}.plot-dot{position:absolute;transform:translate(-50%,-50%);border:2px solid white;padding:0;border-radius:50%;width:17px;height:17px;cursor:pointer;background:var(--point);box-shadow:0 0 0 4px #233a3220}.plot-dot:hover,.plot-dot.chosen{z-index:2;border-color:var(--point-rim);outline:3px solid var(--point-rim)}.plot-dot:focus-visible{z-index:3;outline:3px solid var(--point-rim);box-shadow:0 0 0 5px #364954}.plot-dot span{position:absolute;left:14px;top:-12px;font:600 11px Consolas,monospace;background:white;color:#20392d;padding:3px 5px;border-radius:3px}.heat-spot{position:absolute;pointer-events:none;width:80px;height:80px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(#e47b24aa,#f7c46266,transparent 70%)}
+#detailView { width:min(600px,94vw); max-height:86dvh; padding:clamp(16px,3vw,26px); color:#203d32; background:#fbfbf8; border:1px solid #c7d1c4; border-radius:12px; }
+#detailView header { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+#detailView h1 { margin:0; }
+#detailView button, #detail-number { font:inherit; border-radius:6px; min-height:40px; box-sizing:border-box; }
+#detailView button { border:1px solid #8fa983; background:var(--brand-sage); color:#28332d; cursor:pointer; padding:7px 14px; font-weight:650; }
+#detailView button:hover { background:var(--hover-sage); }
+#detailView #detail-back { color:#244635; background:transparent; border-color:#a2b4a4; }
+#detailView #detail-back:hover { background:#eceeea; }
+#detailView :is(button,input):focus-visible { outline:3px solid var(--active-sage); outline-offset:2px; }
+#detail-form { margin:16px 0; padding:12px 14px; background:#e8ede2; border-radius:7px; }
+#detail-form label { display:block; margin-bottom:5px; color:#445e4e; font-size:13px; }
+#detail-form div { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#detail-number { width:12ch; max-width:100%; padding:7px 10px; border:1px solid #a7b3b6; background:white; color:inherit; }
+#detail-message { color:#3e5948; }
+#detailView dl { font-variant-numeric:tabular-nums; }
+#detailView dt { color:#4e6655; font-size:13px; }
+#detailView dd { margin:2px 0 9px; }
+#detailView ol { padding-left:1.6em; }
+#detailView li { overflow-wrap:anywhere; }
+#detail-image { border-radius:6px; }
+@media(max-width:650px){html body{height:auto;min-height:100dvh;grid-template:"mast" auto "map" minmax(340px,46dvh) "panel" auto/minmax(0,1fr)}.map-mast{padding:11px 15px}#panel{overflow:visible;padding:15px}.map-mast nav{gap:12px}.plot-name{top:auto;bottom:42px;left:10px}.plot-note{left:10px;bottom:8px}.damage-type-legend{font-size:10px!important}}
+
+@media(max-width:400px){.map-mast{flex-wrap:wrap;gap:6px 12px}}
+
+#panel h1, #detailView h1, #detailView h2 {
+  font-family:"Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+  letter-spacing:.025em;
+}
+.map-mast {box-shadow:inset 0 -1px #c6c9be}
+#detail-location, #detail-number {font-family:Consolas,monospace}
+
+#panel h1 {font:400 clamp(24px,2.1vw,32px)/1.3 "STXingkai","华文行楷","STKaiti","KaiTi",serif}
+#detailView h1 {font-size:clamp(22px,2vw,29px)}
+
+/* Size the heading against its sidebar, including when the map is stacked above it. */
+#panel {container-type:inline-size}
+#panel > h1 {
+  position:relative;
+  padding-bottom:16px;
+  margin-bottom:18px;
+}
+#panel > h1::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:7px;
+  border-block:1px solid #afbdab;
+  background:
+    repeating-linear-gradient(110deg, #81957c 0 3px, transparent 3px 7px) right center / 34px 100% no-repeat,
+    repeating-linear-gradient(90deg, #9aab94 0 13px, transparent 13px 24px) left center / calc(100% - 44px) 1px no-repeat;
+}
+.inspection-heading {
+  display:grid;
+  justify-items:start;
+  row-gap:1px;
+}
+.inspection-heading span {white-space:nowrap}
+.inspection-heading i {display:none;font-style:normal}
+@container (min-width:330px) {
+  .inspection-heading {display:flex;align-items:baseline;gap:.25em}
+  .inspection-heading i {display:inline}
+}
+.map-mast nav a {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:4px 9px;
+  border:1px solid #b0c2a8;
+  border-radius:4px;
+}
+.map-mast nav a::after {
+  content:"";
+  width:5px;height:5px;
+  border:solid #597451;
+  border-width:1.5px 1.5px 0 0;
+  transform:rotate(45deg);
+}
+.map-mast nav a:hover {background:var(--hover-sage);text-decoration:none}
+#detail-timeline small,#detail-timeline .visit-photo {display:block}
+#detail-timeline .visit-photo {max-width:180px;max-height:120px;border-radius:5px;margin:6px 0 10px}
+.map-help {padding:8px 10px;border:1px solid #c6d4bd;border-radius:6px;background:#edf3e7;margin:10px 0}
+.map-help summary,.overview-guide summary {cursor:pointer;font-weight:650;color:#304b39}
+.map-help summary i,.overview-guide summary i {vertical-align:middle;margin:0 7px 2px 3px}
+.map-help p {font-size:13px;line-height:1.6;margin:8px 0}

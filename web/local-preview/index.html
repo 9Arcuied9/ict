@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巡检结果 · 本地预览</title>
+<style>
+  html, body { height: 100%; margin: 0; font: 14px/1.5 "Microsoft YaHei", sans-serif; color: #1f2933; }
+  body { display: grid; grid-template: "panel map" minmax(0, 1fr) / 258px minmax(0, 1fr); }
+  #map { grid-area: map; position: relative; background: #f5f7fa; }
+  #panel { grid-area: panel; padding: 12px 14px; overflow: auto; background: #fff; border-right: 1px solid #d9e2ec; }
+  #panel h1 { margin: 0 0 8px; font-size: 16px; }
+  #panel label { display: block; margin-top: 8px; color: #52606d; font-size: 12px; }
+  #panel select, #panel input[type=date] { width: 100%; box-sizing: border-box; padding: 4px 6px; margin-top: 2px; }
+  #panel .row { display: flex; gap: 12px; margin-top: 10px; }
+  #panel .row label { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 13px; color: inherit; }
+  #count { margin-top: 10px; font-size: 12px; color: #52606d; }
+  #msg { color: #52606d; white-space: pre-line; }
+  #panel [hidden] { display: none; }
+  #archives { border-top: 1px solid #e4e7eb; margin-top: 12px; }
+  #archives h2 { font-size: 14px; margin: 10px 0 4px; }
+  #archives ul { list-style: none; margin: 0; padding: 0; }
+  #archives li { display: flex; flex-wrap: wrap; column-gap: 8px; margin: 5px 0; }
+  #archives li span { color: #52606d; font-size: 12px; }
+  .info { min-width: 200px; }
+  .info img { display: block; width: 220px; margin-top: 6px; border-radius: 4px; }
+  summary { cursor: pointer; }
+  .info img { max-width: 100%; }
+  #detailView { width: min(720px, 88vw); max-height: 84vh; overflow: auto; padding: 20px;
+    box-sizing: border-box; border: 1px solid #cbd5df; border-radius: 6px; color: #172d32; }
+  #detailView::backdrop { background: #172d3280; }
+  #detailView img { max-width: 100%; max-height: 260px; }
+  #detailView h1 { font-size: 21px; margin: 0 0 6px; }
+  #detailView h2 { font-size: 17px; }
+  #detailView form { margin-top: 12px; }
+  #detailView dd { margin: 0 0 6px; }
+  #detailView section { border-top: 1px solid #d6e0df; }
+  @media (max-width: 580px) {
+    body { grid-template: "panel" fit-content(42%) "map" minmax(0, 1fr) / minmax(0, 1fr); }
+    #panel { border-right: 0; border-bottom: 1px solid #d9e2ec; }
+  }
+</style>
+<link rel="stylesheet" href="../ui/map-surface.css">
+<link rel="stylesheet" href="../ui/brand.css">
+</head>
+<body>
+<header class="map-mast"><a class="brand" id="brand-home" href="../overview.html" aria-label="路医生巡检总览"><span class="brandmark" aria-hidden="true"></span>路医生 <small>RoadSense</small></a><nav aria-label="巡检导航"><a id="home-link" href="../overview.html">巡检总览</a><a id="archives-link" href="../overview.html#archive">病害档案</a></nav></header>
+<div id="map"></div><section class="coord-plot" id="coord-plot" aria-label="病害坐标示意"></section>
+<div id="panel">
+  <h1 class="inspection-heading" aria-label="巡检结果 · 本地预览"><span>巡检结果</span><i aria-hidden="true">·</i><span>本地预览</span></h1>
+  <label>数据来源
+    <select id="source">
+      <option value="snapshot">项目巡检快照</option>
+      <option value="samples" selected>内置巡检样本</option>
+      <option value="archive">本地巡检输出</option>
+    </select>
+  </label>
+  <label id="localArchive" hidden>选择 output/inspections/events.csv
+    <input type="file" id="archiveFile" accept=".csv">
+  </label>
+  <p id="dataError" role="alert" hidden></p>
+  <label>类型
+    <select id="type">
+      <option value="">全部</option>
+      <option value="D00">D00 纵向裂缝</option>
+      <option value="D10">D10 横向裂缝</option>
+      <option value="D20">D20 龟裂</option>
+      <option value="D40">D40 坑槽</option>
+    </select>
+  </label>
+  <label>处理状态
+    <select id="work-status"><option value="">全部状态</option><option>未建单</option><option>待处理</option><option>处理中</option><option>已完成</option></select>
+  </label>
+  <label>最近观测不早于 <input type="date" id="from"></label>
+  <label>最近观测不晚于 <input type="date" id="to"></label>
+  <div class="row">
+    <label><input type="checkbox" id="showPoints" checked> 点标记</label>
+    <label><input type="checkbox" id="showHeat"> 热力图</label>
+  </div>
+  <details class="map-help"><summary><i class="guide-sign sign-route" aria-hidden="true"></i>地图操作指南</summary>
+    <p><b>找点位</b>　按类别、处理状态和最近观测日期组合筛选。点击彩色点位查看病害，缺少定位的记录可从下方列表查找。</p>
+    <p><b>看分布</b>　点标记用于查看单处病害，热力图用于观察病害聚集区域。查看单点时可关闭热力图。</p>
+    <button id="reset-filters" type="button">清除筛选</button>
+  </details>
+  <div id="count"></div>
+  <p id="msg" role="status" hidden></p>
+  <section id="archives" hidden>
+    <h2>病害列表</h2>
+    <ul id="archiveList"></ul>
+  </section>
+</div>
+
+<dialog id="detailView" aria-labelledby="detail-title">
+  <header><h1 id="detail-title">道路病害档案</h1>
+    <button type="button" id="detail-back"><span aria-hidden="true">←</span> 返回地图</button>
+  </header>
+  <form id="detail-form">
+    <label for="detail-number">病害编号</label>
+    <div><input id="detail-number" required pattern="[1-9][0-9]*" inputmode="numeric" title="请输入正整数编号">
+      <button type="submit">查询档案</button></div>
+  </form>
+  <p id="detail-message" role="status"></p>
+  <article id="detail-record" hidden>
+    <h2 id="detail-heading"></h2>
+    <dl><dt>累计观测</dt><dd id="detail-count"></dd>
+      <dt>坐标（WGS84，纬度 / 经度）</dt><dd id="detail-location"></dd></dl>
+    <section><h2>观测时间线</h2><ol id="detail-timeline"></ol></section>
+    <section id="detail-photo"><h2>代表图</h2><img id="detail-image" alt="病害现场代表图"></section>
+  </article>
+</dialog>
+<script src="../ui/inspection-state.js"></script>
+<script src="../ui/coord-plot.js"></script>
+<script src="../config.js"></script>
+<script src="inspection-data.js"></script>
+<script src="../ui/snapshot.js"></script>
+<script src="preview.js"></script>
+<script>
+const CFG = window.MAP_CONFIG || {};
+const archiveUrl = new URL('../../output/inspections/events.csv', location.href);
+const TYPE_NAME = { D00: '纵向裂缝', D10: '横向裂缝', D20: '龟裂', D40: '坑槽' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let AMapRef, map, heatmap, infoWindow, markers = [], all = [];
+
+function showMessage(text) {
+  $('msg').textContent = text;
+  $('msg').hidden = false;
+}
+
+function hasCoordinates(defect) {
+  return Number.isFinite(defect.lng_gcj) && Number.isFinite(defect.lat_gcj);
+}
+
+function renderArchiveList(list) {
+  const rows = list.map(defect => {
+    const row = document.createElement('li');
+    const summary = document.createElement('summary');
+    summary.textContent = `#${defect.id} ${TYPE_NAME[defect.type] || defect.type}`;
+    const details = document.createElement('details');
+    details.append(summary);
+    details.insertAdjacentHTML('beforeend', infoHtml(defect));
+    row.append(details);
+    if (!hasCoordinates(defect)) {
+      const status = document.createElement('span');
+      status.textContent = '暂无定位';
+      row.append(status);
+    }
+    return row;
+  });
+  $('archiveList').replaceChildren(...rows);
+  $('archives').hidden = !rows.length;
+}
+
+window.addEventListener('storage', event => {
+  if (event.key === null || event.key.startsWith('roadsense:order:')) render();
+});
+window.addEventListener('pageshow', event => { if (event.persisted) render(); });
+
+const requestedStatus = new URLSearchParams(location.search).get('status');
+if ([...$('work-status').options].some(option => option.value === requestedStatus)) {
+  $('work-status').value = requestedStatus;
+}
+$('reset-filters').onclick = () => {
+  for (const id of ['type','work-status','from','to','sev']) {
+    const control = $(id);
+    if (control) control.value = '';
+  }
+  if (infoWindow) infoWindow.close();
+  render();
+};
+
+function filtered() {
+  const type = $('type').value;
+  const from = $('from').value, to = $('to').value;
+  return all.filter(d => {
+    // Compare on the local calendar day so the date pickers match what the user sees.
+    const day = d.last_seen ? new Date(d.last_seen).toLocaleDateString('sv-SE') : '';
+    const status = $('work-status').value;
+    return (!status || InspectionWork.status(($('source').value === 'archive' ? 'archive' : 'snapshot'),d) === status) && (!type || d.type === type) &&
+           (!from || day >= from) && (!to || day <= to);
+  });
+}
+
+function infoHtml(d) {
+  const seen = d.last_seen ? new Date(d.last_seen).toLocaleString('zh-CN') : '未知';
+  return `<div class="info">
+    <b>${esc(d.type)} ${esc(TYPE_NAME[d.type] || '')}</b>
+    <div>编号：${esc(d.id)}</div>
+    <div>观测次数：${esc(d.obs_count)}</div>
+    <div>最近观测：${esc(seen)}</div>
+    ${d.image_url ? `<a href="${esc(d.image_url)}"><img src="${esc(d.image_url)}" alt="病害 ${esc(d.id)} 的代表图"></a>` : ''}
+    <button type="button" data-detail-id="${esc(d.id)}">查看病害详情</button>
+  </div>`;
+}
+
+function render() {
+  const list = filtered();
+  const located = list.filter(hasCoordinates);
+  $('count').textContent = `显示 ${list.length} / ${all.length} 处病害，已定位 ${located.length} 处`;
+  renderArchiveList(list);
+  drawCoordinatePlot(list, map, d => openInspectionDetail(d.id, all));
+  if (!map) return;
+
+  map.remove(markers);
+  markers = [];
+  if ($('showPoints').checked) {
+    markers = located.map(d => {
+      const m = new AMapRef.CircleMarker({
+        center: [d.lng_gcj, d.lat_gcj], radius: 8, zIndex: 20, cursor: 'pointer',
+        fillColor: CFG.damageColors[d.type] || '#868e96', fillOpacity: 0.9,
+        strokeColor: '#fff', strokeWeight: 2,
+      });
+      m.setExtData(d.id);
+      m.on('click', () => {
+        focusInspectionMarker(map, m, d.type);
+        infoWindow.setContent(infoHtml(d));
+        infoWindow.open(map, [d.lng_gcj, d.lat_gcj]);
+      });
+      return m;
+    });
+    map.add(markers);
+  }
+  if ($('showHeat').checked) {
+    heatmap.setDataSet({
+      data: located.map(d => ({ lng: d.lng_gcj, lat: d.lat_gcj, count: d.obs_count || 1 })),
+      max: 6,
+    });
+    heatmap.show();
+  } else {
+    heatmap.hide();
+  }
+}
+
+window.addEventListener('resize', () => { if (!map) render(); });
+
+async function loadMap() {
+  if (!(CFG.key && CFG.securityJsCode)) throw new Error('请在 web/config.js 配置高德密钥。');
+  window._AMapSecurityConfig = { securityJsCode: CFG.securityJsCode };
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://webapi.amap.com/loader.js';
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('无法加载高德地图服务。'));
+    document.head.append(script);
+  });
+  AMapRef = await AMapLoader.load({ key: CFG.key, version: '2.0', plugins: ['AMap.HeatMap', 'AMap.Scale'] });
+  const first = all.find(hasCoordinates);
+  const center = first ? [first.lng_gcj, first.lat_gcj] : [108.985, 34.2507];
+  map = new AMapRef.Map('map', { zoom: 17, center });
+  map.addControl(new AMapRef.Scale());
+  heatmap = new AMapRef.HeatMap(map, { radius: 28, opacity: [0, 0.8] });
+  heatmap.hide();
+  infoWindow = new AMapRef.InfoWindow({ offset: new AMapRef.Pixel(0, -8) });
+
+  render();
+  if (markers.length) map.setFitView(markers);
+  const target = markers.find(m => m.getExtData() === new URLSearchParams(location.search).get('id'));
+  if (target) target.emit('click', { target });
+}
+
+async function loadRecords() {
+  const source = $('source');
+  const useFile = source.value === 'archive' && location.protocol === 'file:';
+  $('localArchive').hidden = !useFile;
+  $('dataError').hidden = true;
+  source.disabled = true;
+  $('archiveFile').disabled = true;
+  try {
+    if (source.value === 'snapshot' || source.value === 'samples') {
+      const records = source.value === 'samples'
+        ? window.ROAD_INSPECTION_SNAPSHOT.filter(record => ['1', '4'].includes(record.id))
+        : window.ROAD_INSPECTION_SNAPSHOT;
+      all = records.map(record => ({ ...record, image_url: '../ui/snapshot/' + record.image_file }));
+    } else if (useFile) {
+      const file = $('archiveFile').files[0];
+      all = file ? readInspectionCsv(await file.text(), archiveUrl) : [];
+    } else {
+      const response = await fetch(archiveUrl, { cache: 'no-store' });
+      if (!response.ok) throw new Error('读取 output/inspections/events.csv 失败（HTTP ' + response.status + '）。请从 ict 目录启动静态服务。');
+      all = readInspectionCsv(await response.text(), archiveUrl);
+    }
+  } catch (error) {
+    all = [];
+    $('dataError').textContent = error.message;
+    $('dataError').hidden = false;
+  } finally {
+    source.disabled = false;
+    $('archiveFile').disabled = false;
+  }
+  if (infoWindow) infoWindow.close();
+  render();
+  if (map && markers.length) map.setFitView(markers);
+}
+
+$('source').addEventListener('change', loadRecords);
+$('detailView').addEventListener('close', () => {
+  const marker = markers.find(m => m.getExtData() === $('detailView').dataset.recordId);
+  if (marker) marker.emit('click', { target: marker });
+  if (!map && $('detailView').dataset.recordId) {
+    selectPlotPoint($('coord-plot'), $('detailView').dataset.recordId);
+  }
+});
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-detail-id]');
+  if (button) openInspectionDetail(button.dataset.detailId, all);
+}, true);
+$('archiveFile').addEventListener('change', loadRecords);
+for (const id of ['type', 'from', 'to', 'work-status', 'showPoints', 'showHeat']) {
+  $(id).addEventListener('change', render);
+}
+const startParams = new URLSearchParams(location.search);
+if (startParams.get('source') === 'snapshot') $('source').value = 'snapshot';
+loadRecords();
+loadMap().catch(error => showMessage('底图加载失败：' + error.message + ' 可展开列表查看巡检结果。'));
+</script>
+</body>
+</html>
