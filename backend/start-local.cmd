@@ -31,8 +31,7 @@ if errorlevel 1 (
 )
 python -m backend.import_events "%ARCHIVE%"
 if errorlevel 1 goto finish
-echo Open http://127.0.0.1:8017/ for the inspection preview
-echo Open http://127.0.0.1:8017/map/ for the inspection map
+echo Open http://127.0.0.1:8017/overview.html for the inspection overview
 python -m uvicorn backend.api:app --host 127.0.0.1 --port 8017
 :finish
 set "APP_STATUS=%ERRORLEVEL%"

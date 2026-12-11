@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>巡检作业 · 路医生</title>
-<link rel="stylesheet" href="ui/console.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/desk.css">
+<link rel="stylesheet" href="ui/console.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/desk.css"><link rel="stylesheet" href="ui/assistant.css">
 </head><body>
 <header class="mast"><div class="wrap mast-inner">
 <a class="brand" href="overview.html" data-home><span class="brandmark" aria-hidden="true"></span>路医生 <small>RoadSense</small></a>
@@ -38,9 +38,11 @@
 <header class="desk-banner"><h1>养护工单</h1><p>按病害建立工单，结合位置与现场证据记录建议等级和处理进度。</p></header>
 <form class="sheet" id="order-form"><label>病害档案<select id="order-record"></select></label>
 <div class="split"><div id="order-card"></div><div class="order-fields">
+<h2 id="local-order-title" hidden>本机处理记录</h2>
 <label>建议等级<select id="level" required><option value="">请选择</option><option>常规</option><option>优先</option><option>紧急</option></select></label>
 <label>处理状态<select id="order-status"><option>待处理</option><option>处理中</option><option>已完成</option></select></label>
 <button class="action" id="order-save">创建工单</button><output id="order-note" role="status"></output></div></div></form>
+<section class="sheet" id="database-order" hidden></section>
 <section class="sheet"><h2>本机工单列表</h2><ul id="order-list"></ul></section>
 <aside class="field-guide"><h2><i class="guide-sign sign-cone" aria-hidden="true"></i>养护跟进指引</h2>
 <ol class="route-stops"><li><strong>定位现场</strong><p>用病害编号核对照片与坐标；点击现场图可查看路面细节。</p></li>
@@ -48,5 +50,5 @@
 <li><strong>回到地图查看</strong><p>在地图侧栏选择相同的处理状态，即可查看有定位的工单点位。</p><a class="road-link" id="order-map" href="local-preview/index.html?source=snapshot">按状态查看地图 →</a></li></ol></aside></section>
 <p id="data-state" role="status"></p></main>
 <dialog id="photo-view" aria-labelledby="photo-title"><header><h2 id="photo-title">现场图</h2><button id="photo-close" type="button">返回作业页</button></header><img id="full-photo" alt=""></dialog>
-<script src="ui/snapshot.js"></script><script src="ui/inspection-state.js"></script><script src="ui/desk.js"></script>
+<script src="ui/snapshot.js"></script><script src="ui/inspection-state.js"></script><script src="ui/assistant-launcher.js"></script><script src="ui/maintenance.js"></script><script src="ui/desk.js"></script>
 </body></html>

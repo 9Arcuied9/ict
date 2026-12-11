@@ -35,3 +35,14 @@ CREATE TABLE IF NOT EXISTS inspection.images (
     crop text NOT NULL,
     jpeg bytea NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS inspection.work_orders (
+    defect_id bigint PRIMARY KEY REFERENCES inspection.defects (defect_id),
+    recommendation text NOT NULL CHECK (char_length(btrim(recommendation)) BETWEEN 1 AND 800),
+    priority text CHECK (priority IN ('常规', '优先', '紧急')),
+    rationale text NOT NULL CHECK (char_length(btrim(rationale)) BETWEEN 1 AND 600),
+    quantity_note text NOT NULL,
+    status text NOT NULL DEFAULT '待审核' CHECK (status = '待审核'),
+    model text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);

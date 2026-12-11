@@ -143,6 +143,8 @@
         const box=node('div');box.append(node('dt',k),node('dd',v));facts.append(box);
       }
       body.append(facts);
+      const actions=node('div',null,'detail-tools');
+      body.append(actions);
       if(detail.image_url){const im=node('img',null,'detail-image');im.alt='病害 '+r.id+' 现场代表图';im.src=detail.image_url;im.onerror=()=>im.replaceWith(node('p','现场图暂时无法读取'));body.append(im);}
       body.append(node('h3','观测时间线'));const ol=node('ol',null,'visits');
       for(const visit of detail.observations||[]){
@@ -150,9 +152,19 @@
         InspectionWork.visitEvidence(li,visit,detail);ol.append(li);
       }
       body.append(ol.children.length?ol:node('p','暂无逐次观测明细'));
-      if(located(r)){const a=node('a','在地图中定位 ↗','link');a.href=mapURL+'&id='+encodeURIComponent(r.id);body.append(a);}
-      const work=node('a','查看养护工单 ↗','link');
-      work.href='desk.html?source='+(live?'database':'snapshot')+'&id='+encodeURIComponent(r.id)+'#orders';body.append(work);
+      if(located(r)){const a=node('a','在地图中定位 ↗','link');a.href=mapURL+'&id='+encodeURIComponent(r.id);actions.append(a);}
+      if(live){
+        const panel=InspectionMaintenance.mount(body,r.id);
+        for(const [title,section] of [['养护工单','[data-orders]'],['盘古问答','[data-qa]']]){
+          const button=node('button',title,'outline');
+          button.type='button';
+          button.onclick=()=>panel.querySelector(section).scrollIntoView({block:'start'});
+          actions.append(button);
+        }
+        if(location.hash==='#maintenance') panel.scrollIntoView({block:'start'});
+      }
+      const work=node('a',live?'打开养护工作台 ↗':'查看养护工单 ↗','link');
+      work.href='desk.html?source='+(live?'database':'snapshot')+'&id='+encodeURIComponent(r.id)+'#orders';actions.append(work);
     } catch(error){if(current===request)$('detail-msg').textContent='档案读取失败（'+error.message+'）。';}
   }
   $('close').onclick=()=>$('detail').close();

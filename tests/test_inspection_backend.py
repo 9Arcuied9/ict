@@ -3,6 +3,7 @@ from base64 import b64decode
 from concurrent.futures import ThreadPoolExecutor
 import csv
 import json
+from io import BytesIO
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -148,3 +149,75 @@ class DatabaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '病害 2'):
             import_events(self.path)
         self.assertEqual(defect_detail(1)['type'], 'D40')
+
+    def test_maas_draft_validation_persistence_and_question(self):
+        from backend import pangu
+        from backend.api import ask_defect, generate_work_order, get_work_order
+        from backend.import_events import import_events
+        from backend.maintenance import DefectQuestion
+
+        import_events(self.input_path)
+        requests = []
+        advice = {'recommendation': '现场复核坑槽。', 'priority': None, 'rationale': '尺寸尚未记录。'}
+        replies = iter(['{"priority":"未知"}', json.dumps(advice), '这处病害累计观测 2 次。'])
+
+        def respond(request, *, timeout):
+            self.assertEqual(request.full_url, 'https://api.modelarts-maas.com/v2/chat/completions')
+            self.assertEqual(request.get_header('Authorization'), 'Bearer test-key')
+            payload = json.loads(request.data)
+            self.assertEqual(payload['model'], 'openpangu-2.0-flash')
+            self.assertEqual(payload['thinking'], {'type': 'disabled'})
+            requests.append(json.loads(payload['messages'][-1]['content']))
+            content = {'choices': [{'message': {'content': next(replies)}}]}
+            return BytesIO(json.dumps(content).encode('utf-8'))
+
+        with patch.dict(os.environ, MAAS_API_KEY='test-key'), patch.object(pangu, 'urlopen', respond):
+            self.assertIsNone(get_work_order(1))
+            with self.assertRaises(pangu.PanguError):
+                generate_work_order(1)
+            self.assertIsNone(get_work_order(1))
+
+            draft = generate_work_order(1)
+            self.assertEqual(draft['status'], '待审核')
+            self.assertIsNone(draft['priority'])
+            self.assertEqual(draft['quantity_note'], '现场测量后确认工程量')
+            self.assertEqual(get_work_order(1), draft)
+            self.assertEqual(generate_work_order(1), draft)
+            import_events(self.input_path)
+            self.assertEqual(get_work_order(1), draft)
+
+            answer = ask_defect(1, DefectQuestion(question='观测过几次？'))
+            self.assertEqual(answer.answer, '这处病害累计观测 2 次。')
+
+        self.assertEqual(len(requests), 3)
+        self.assertEqual(requests[1]['病害类别'], '坑槽')
+        self.assertIsNone(requests[1]['严重程度'])
+        self.assertEqual(requests[1]['代表位置']['WGS84纬度'], 30.67)
+        self.assertEqual(requests[2]['巡检档案']['累计观测次数'], 2)
+        self.assertEqual(requests[2]['巡检档案']['待审核工单']['处置建议'], advice['recommendation'])
+        self.assertEqual(requests[2]['提问'], '观测过几次？')
+
+    def test_assistant_chat_keeps_history_and_optional_record_context(self):
+        from backend.api import ask_assistant
+        from backend.import_events import import_events
+        from backend.maintenance import AssistantQuestion
+
+        with patch('backend.maintenance.pangu.chat', return_value='请先核对现场照片。') as chat:
+            general = ask_assistant(AssistantQuestion(question='怎么核对裂缝？'))
+            general_messages = chat.call_args.args[0]
+            self.assertEqual(general.answer, '请先核对现场照片。')
+            self.assertNotIn('当前巡检档案', general_messages[0]['content'])
+
+            import_events(self.input_path)
+            contextual = ask_assistant(AssistantQuestion(defect_id=1, question='这处观测过几次？', history=[{
+                'question': '怎么核对裂缝？', 'answer': general.answer,
+            }]))
+            messages = chat.call_args.args[0]
+
+        self.assertEqual(contextual.model, general.model)
+        self.assertIn('"累计观测次数": 2', messages[0]['content'])
+        self.assertEqual(messages[1:], [
+            {'role': 'user', 'content': '怎么核对裂缝？'},
+            {'role': 'assistant', 'content': general.answer},
+            {'role': 'user', 'content': '这处观测过几次？'},
+        ])

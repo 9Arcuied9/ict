@@ -8,15 +8,16 @@
 
 | 打开地址 | 可以验证什么 |
 | --- | --- |
-| `http://127.0.0.1:8017/map/` | 地图和病害列表。点击点位后选择“查看病害详情”，或直接点击列表中的编号 |
-| `http://127.0.0.1:8017/` | 病害详情预览网页，输入编号可查看观测时间线和代表图 |
+| `http://127.0.0.1:8017/overview.html` | 巡检总览和病害档案。详情内可看观测、现场图、养护工单及盘古问答 |
+| `http://127.0.0.1:8017/map.html` | 地图和病害列表。点开编号返回总览的档案详情 |
+| `http://127.0.0.1:8017/assistant.html` | 盘古聊天页，可从各页面右下角的助手打开 |
 | `http://127.0.0.1:8017/api/defects/1` | 查询编号为 1 的档案，也可将 1 替换为其他实际编号 |
 | `http://127.0.0.1:8017/api/defects/1/image` | 查询编号为 1 的代表图 |
 | `http://127.0.0.1:8017/docs` | 接口参数、响应结构和在线试调 |
 
 本机 PostgreSQL 和 Python 依赖位于仓库的 `.tools/`，巡检输入位于 `output/`，Git 会忽略这两个目录。其他电脑可以按下文安装依赖，连接自己的 PostgreSQL 并导入巡检产物。
 
-地图通过 `GET /api/defects` 读取同一个 PostgreSQL 数据库。底图使用 `web/config.js` 中的高德配置。缺定位的病害和底图加载失败时，都可以从病害列表访问详情。
+由 FastAPI 打开的巡检总览、地图和养护工作台默认读取当前后端连接的 PostgreSQL。地图底图使用 `web/config.js` 中的高德配置。缺定位的病害和底图加载失败时，都可以从病害列表访问详情。仅用静态文件服务器打开 `web/overview.html` 时，页面默认使用项目快照。
 
 ## 接到华为云 RDS PostgreSQL
 
@@ -84,3 +85,36 @@ python3 -m venv .tools/backend-venv
 $env:INSPECTION_TEST_POSTGRES = '1'
 .\.tools\backend-venv\Scripts\python.exe -m unittest discover -s tests -p test_inspection_backend.py -v
 ```
+
+## 在病害详情使用华为云 MaaS
+
+在华为云 MaaS 控制台切到「西南-贵阳一」，在「模型推理 → 在线推理 → 预置服务」开通 `openPangu-2.0-Flash`，然后在「API Key 管理」创建 MaaS API Key。后端已配置预置服务的 MaaS V2 地址和模型 ID `openpangu-2.0-flash`。MaaS 按实际用量计费。 [华为云 openPangu-2.0-Flash 接入指南](https://support.huaweicloud.com/bestpractice-maas/bestpractice_maas_0021_01.html)
+
+在仓库根目录的 `.env.pangu.json` 中填入 MaaS API Key，或给后端进程设置 `MAAS_API_KEY` 环境变量。Git 会忽略该文件。API Key 由后端读取。
+
+```json
+{
+  "MAAS_API_KEY": ""
+}
+```
+
+在仓库根目录执行以下命令，可发一条关于坑槽和裂缝区别的测试问题，终端会显示模型的回答。
+
+```powershell
+python -X utf8 -m backend.pangu
+```
+
+双击 `backend/start-local.cmd` 后，打开巡检总览，在「病害档案」中选择一处病害。工单和问答都在详情窗口内，养护工作台也可按编号查看工单。此电脑的 RDS 预览可通过 `http://127.0.0.1:8018/overview.html` 打开，使用专用数据库账号读取巡检数据和已有工单，并将新工单保存到 RDS。
+
+- **生成工单**调用模型拟写处置建议、建议优先级和依据。字段验证通过后，草稿保存到 PostgreSQL 的 `inspection.work_orders`，状态为「待审核」。同一处病害再次点击会返回已保存的草稿。当前巡检数据没有尺寸，工程量固定写「现场测量后确认工程量」。
+- **盘古问答**支持当前病害的档案问题和常见道路养护问题，每次提交一个问题，例如「这处病害有几次观测？」或「坑槽与龟裂有什么区别？」。每次调用会发送当前档案的文本摘要、代表坐标和最近观测，问答还会发送所填问题及已有草稿摘要。代表图由病害详情接口提供。
+- **盘古助手**可从页面右下角进入独立聊天页，并延续最近四轮对话。通过病害详情中的「继续与盘古聊天」进入时，回答会参考该病害及已有草稿。聊天记录在当前页面中，工单的生成和保存仍在档案详情里进行。
+
+| 接口 | 用途 |
+| --- | --- |
+| `GET /api/defects/{id}/work-order` | 获取工单，尚未生成时返回 `null` |
+| `POST /api/defects/{id}/work-order` | 生成或读取现有待审核草稿 |
+| `POST /api/defects/{id}/ask` | 接收 `{"question":"这处病害观测过几次？"}`，返回模型回答 |
+| `POST /api/assistant/chat` | 接收 `question`、可选 `defect_id` 和最近四轮 `history`，支持通用聊天和档案问答 |
+
+此前已导入数据的 PostgreSQL 库，重新运行同一份 `events.csv` 的导入命令即可创建工单表。导入文件包含巡检档案和代表图，已生成的本机工单保存在本机数据库表里。日后切换到 RDS 时，可先导入巡检数据，再按需迁移工单表的数据。

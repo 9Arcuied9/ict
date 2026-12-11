@@ -4,9 +4,13 @@
   const source = params.get('source') === 'database' ? 'database' : 'snapshot';
   const types = {D00:'纵向裂缝', D10:'横向裂缝', D20:'龟裂', D40:'坑槽'};
   const records = new Map();
+  let renderedCloudId = null;
   const home = 'overview.html' + (source === 'database' ? '?source=database' : '');
   document.querySelectorAll('[data-home]').forEach(a => { a.href = home + a.hash; });
-  if (source === 'database') $('map-link').href = 'map.html?source=database';
+  if (source === 'database') {
+    $('map-link').href = 'map.html?source=database';
+    $('local-order-title').hidden = false;
+  }
   $('order-map').href = $('map-link').href;
   $('photo-close').onclick = () => $('photo-view').close();
 
@@ -21,6 +25,7 @@
     }
     document.title = $(active).querySelector('h1').textContent + ' · 路医生';
     $('data-state').hidden = active === 'upload';
+    if (active === 'orders') showCloudDraft(records.get($('order-record').value));
   }
   window.addEventListener('hashchange', route);
   route();
@@ -77,6 +82,16 @@
     catch { $('review-note').textContent = '保存失败，请检查浏览器存储权限。'; }
   };
 
+  function showCloudDraft(record) {
+    if (source !== 'database' || $('orders').hidden) return;
+    const pane = $('database-order');
+    pane.hidden = !record;
+    if (!record || renderedCloudId === record.id) return;
+    renderedCloudId = record.id;
+    pane.replaceChildren();
+    InspectionMaintenance.mount(pane, record.id, {showQuestion:false});
+  }
+
   function orderEditor() {
     const record = records.get($('order-record').value);
     const order = record && InspectionWork.order(source,record.id);
@@ -89,6 +104,7 @@
     $('order-save').disabled = !record;
     $('order-save').textContent = order ? '保存工单' : '创建工单';
     $('order-note').textContent = order ? '此工单已保存在本机。' : '';
+    showCloudDraft(record);
   }
   function orderList() {
     const list = $('order-list'); list.replaceChildren();
