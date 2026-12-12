@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="../ui/map-surface.css">
 <link rel="stylesheet" href="../ui/brand.css">
 <link rel="stylesheet" href="../ui/assistant.css">
+<link rel="stylesheet" href="../ui/record.css">
 </head>
 <body>
 <header class="map-mast"><a class="brand" id="brand-home" href="../overview.html" aria-label="路医生巡检总览"><span class="brandmark" aria-hidden="true"></span>路医生 <small>RoadSense</small></a><nav aria-label="巡检导航"><a id="home-link" href="../overview.html">巡检总览</a><a id="archives-link" href="../overview.html#archive">病害档案</a></nav></header>
@@ -102,9 +103,13 @@
   </form>
   <p id="detail-message" role="status"></p>
   <article id="detail-record" hidden>
-    <h2 id="detail-heading"></h2>
-    <dl><dt>累计观测</dt><dd id="detail-count"></dd>
-      <dt>坐标（WGS84，纬度 / 经度）</dt><dd id="detail-location"></dd></dl>
+    <div class="detail-summary">
+      <h2 id="detail-heading"></h2>
+      <dl class="fact-grid">
+        <div><dt>累计观测</dt><dd id="detail-count"></dd></div>
+        <div><dt>坐标（WGS84，纬度 / 经度）</dt><dd id="detail-location"></dd></div>
+      </dl>
+    </div>
     <section><h2>观测时间线</h2><ol id="detail-timeline"></ol></section>
     <section id="detail-photo"><h2>代表图</h2><img id="detail-image" alt="病害现场代表图"></section>
   </article>
@@ -186,12 +191,14 @@ function filtered() {
 function infoHtml(d) {
   const seen = d.last_seen ? new Date(d.last_seen).toLocaleString('zh-CN') : '未知';
   return `<div class="info">
-    <b>${esc(d.type)} ${esc(TYPE_NAME[d.type] || '')}</b>
-    <div>编号：${esc(d.id)}</div>
-    <div>观测次数：${esc(d.obs_count)}</div>
-    <div>最近观测：${esc(seen)}</div>
+    <div class="detail-summary">
+      <b>${esc(d.type)} ${esc(TYPE_NAME[d.type] || '')}</b>
+      <div>编号：${esc(d.id)}</div>
+      <div>观测次数：${esc(d.obs_count)}</div>
+      <div>最近观测：${esc(seen)}</div>
+    </div>
     ${d.image_url ? `<a href="${esc(d.image_url)}"><img src="${esc(d.image_url)}" alt="病害 ${esc(d.id)} 的代表图"></a>` : ''}
-    <button type="button" data-detail-id="${esc(d.id)}">查看病害详情</button>
+    <button type="button" class="detail-action" data-detail-id="${esc(d.id)}">查看病害详情</button>
   </div>`;
 }
 

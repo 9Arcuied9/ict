@@ -53,7 +53,12 @@
     const text = document.createElement('p'); text.className = 'facts';
     text.textContent = coords.slice(0,2).every(Number.isFinite)
       ? coords[2] + ' · ' + coords[0].toFixed(6) + ', ' + coords[1].toFixed(6) : '暂无可靠定位';
-    container.append(text);
+    const summary = document.createElement('div');
+    summary.className = 'detail-summary';
+    const title = document.createElement('b');
+    title.textContent = label(record);
+    summary.append(title, text);
+    container.prepend(summary);
   }
 
   function reviewKey() {

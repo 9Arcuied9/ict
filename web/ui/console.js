@@ -126,6 +126,7 @@
   async function openDetail(r) {
     const current=++request, dialog=$('detail');
     $('detail-title').textContent=code(r.id)+' · '+(types[r.type]||r.type);
+    $('detail-facts').replaceChildren();
     $('detail-body').replaceChildren();$('detail-msg').textContent='正在读取档案…';
     if(!dialog.open)dialog.showModal();
     try {
@@ -137,12 +138,11 @@
       }
       if(current!==request || !dialog.open)return;
       $('detail-msg').textContent='';
-      const body=$('detail-body'),facts=node('dl',null,'fact-grid');
+      const body=$('detail-body'),facts=$('detail-facts');
       const coord=Number.isFinite(detail.lat)&&Number.isFinite(detail.lon)?detail.lat.toFixed(6)+' / '+detail.lon.toFixed(6):'暂无可靠定位';
       for(const [k,v] of [['类别',r.type],['累计观测',(detail.observation_count??r.obs_count)+' 次'],['纬度 / 经度 · WGS84',coord]]) {
         const box=node('div');box.append(node('dt',k),node('dd',v));facts.append(box);
       }
-      body.append(facts);
       const actions=node('div',null,'detail-tools');
       body.append(actions);
       if(detail.image_url){const im=node('img',null,'detail-image');im.alt='病害 '+r.id+' 现场代表图';im.src=detail.image_url;im.onerror=()=>im.replaceWith(node('p','现场图暂时无法读取'));body.append(im);}
@@ -152,18 +152,18 @@
         InspectionWork.visitEvidence(li,visit,detail);ol.append(li);
       }
       body.append(ol.children.length?ol:node('p','暂无逐次观测明细'));
-      if(located(r)){const a=node('a','在地图中定位 ↗','link');a.href=mapURL+'&id='+encodeURIComponent(r.id);actions.append(a);}
+      if(located(r)){const a=node('a','在地图中定位 ↗','detail-action');a.href=mapURL+'&id='+encodeURIComponent(r.id);actions.append(a);}
       if(live){
         const panel=InspectionMaintenance.mount(body,r.id);
         for(const [title,section] of [['养护工单','[data-orders]'],['盘古问答','[data-qa]']]){
-          const button=node('button',title,'outline');
+          const button=node('button',title,'detail-action');
           button.type='button';
           button.onclick=()=>panel.querySelector(section).scrollIntoView({block:'start'});
           actions.append(button);
         }
         if(location.hash==='#maintenance') panel.scrollIntoView({block:'start'});
       }
-      const work=node('a',live?'打开养护工作台 ↗':'查看养护工单 ↗','link');
+      const work=node('a',live?'打开养护工作台 ↗':'查看养护工单 ↗','detail-action');
       work.href='desk.html?source='+(live?'database':'snapshot')+'&id='+encodeURIComponent(r.id)+'#orders';actions.append(work);
     } catch(error){if(current===request)$('detail-msg').textContent='档案读取失败（'+error.message+'）。';}
   }

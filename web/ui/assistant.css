@@ -80,14 +80,27 @@
 }
 .assistant-starters button:hover {background:#e8f1e4;border-color:#91ad95}
 .assistant-starters button>span:last-child {color:#507a5b}
-.assistant-messages {display:grid;gap:22px;width:min(100%,740px);margin:auto}
+.assistant-messages {display:grid;gap:22px;width:min(100%,1080px);margin:auto}
 .assistant-message {display:flex;align-items:flex-start;gap:10px;min-width:0}
 .assistant-message img {flex:0 0 36px;width:36px;height:36px;object-fit:contain;background:#e1eddb;border-radius:11px}
 .assistant-message strong {display:block;color:var(--assistant-muted);font-size:12px;margin-bottom:4px}
 .assistant-message>div {min-width:0;max-width:100%}
 .assistant-message p {margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .assistant-message--user {justify-content:flex-end}
-.assistant-message--user>div {max-width:min(86%,530px);padding:9px 14px;background:#e0ecdc;border-radius:14px 14px 4px 14px}
+.assistant-message--model>div {
+  max-width:min(100%,54rem);
+  padding:12px 16px;
+  border:1px solid var(--assistant-line);
+  border-radius:4px 16px 16px 16px;
+  background:#f8f3e9;
+}
+.assistant-message--user>div {
+  max-width:min(86%,38rem);
+  padding:10px 15px;
+  border:1px solid #bfd2bd;
+  border-radius:16px 16px 4px 16px;
+  background:#dcebd8;
+}
 .assistant-composer {width:min(calc(100% - 48px),740px);margin:0 auto;padding:4px 0 max(14px,env(safe-area-inset-bottom));}
 .assistant-form {
   display:flex;align-items:flex-end;gap:10px;padding:8px;border:1px solid #a8c1ac;border-radius:16px;background:#fff;

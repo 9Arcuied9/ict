@@ -34,6 +34,7 @@
   }
 </style>
 <link rel="stylesheet" href="ui/assistant.css">
+<link rel="stylesheet" href="ui/record.css">
 </head>
 <body>
 <div id="map"></div>
@@ -137,14 +138,16 @@ function filtered() {
 function infoHtml(d) {
   const seen = d.last_seen ? new Date(d.last_seen).toLocaleString('zh-CN') : '未知';
   return `<div class="info">
-    <b>${esc(d.type)} ${esc(TYPE_NAME[d.type] || '')}${d.severity ? ' / ' + esc(d.severity) : ''}</b>
-    ${d.demo ? '<div class="tag">演示数据，非真实检测</div>' : ''}
-    <div>编号：${esc(d.id)}</div>
-    <div>观测次数：${esc(d.obs_count)}</div>
-    <div>最近观测：${esc(seen)}</div>
-    ${d.status ? '<div>状态：' + esc(d.status) + '</div>' : ''}
+    <div class="detail-summary">
+      <b>${esc(d.type)} ${esc(TYPE_NAME[d.type] || '')}${d.severity ? ' / ' + esc(d.severity) : ''}</b>
+      ${d.demo ? '<div class="tag">演示数据，非真实检测</div>' : ''}
+      <div>编号：${esc(d.id)}</div>
+      <div>观测次数：${esc(d.obs_count)}</div>
+      <div>最近观测：${esc(seen)}</div>
+      ${d.status ? '<div>状态：' + esc(d.status) + '</div>' : ''}
+    </div>
     ${d.image_url ? `<img src="${esc(d.image_url)}" alt="证据图">` : ''}
-    ${databaseMap ? `<a href="${esc(detailUrl(d))}">查看病害详情</a>` : ''}
+    ${databaseMap ? `<a class="detail-action" href="${esc(detailUrl(d))}">查看病害详情</a>` : ''}
   </div>`;
 }
 

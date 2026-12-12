@@ -27,8 +27,8 @@
   #question-form label { display: grid; gap: 4px; flex: 1 1 20rem }
   #question { width: 100% }
   #draft dd, #answer { white-space: pre-wrap; overflow-wrap: anywhere }
-  #draft dd { margin-bottom: 10px }
 </style>
+<link rel="stylesheet" href="/ui/record.css">
 <main>
   <header>
     <h1>道路病害档案</h1>
@@ -40,24 +40,26 @@
   </form>
   <p id="message" role="status">正在读取档案…</p>
   <article id="record" hidden>
-    <h2 id="heading"></h2>
-    <dl class="facts">
-      <div><dt>累计观测</dt><dd id="count"></dd></div>
-      <div><dt>坐标（WGS84，纬度 / 经度）</dt><dd id="location"></dd></div>
-    </dl>
+    <div class="detail-summary">
+      <h2 id="heading"></h2>
+      <dl class="fact-grid">
+        <div><dt>累计观测</dt><dd id="count"></dd></div>
+        <div><dt>坐标（WGS84，纬度 / 经度）</dt><dd id="location"></dd></div>
+      </dl>
+    </div>
     <section><h2>观测时间线</h2><ol id="timeline"></ol></section>
     <section id="photo" hidden><h2>代表图</h2><img id="image" alt="该病害的代表图"></section>
     <section id="maintenance">
       <h2>养护工单</h2>
       <button id="generate" type="button" disabled>生成工单</button>
       <p id="draft-status" role="status"></p>
-      <dl id="draft" hidden>
-        <dt>状态</dt><dd id="order-status"></dd>
-        <dt>处置建议</dt><dd id="recommendation"></dd>
-        <dt>建议优先级</dt><dd id="priority"></dd>
-        <dt>依据</dt><dd id="rationale"></dd>
-        <dt>工程量</dt><dd id="quantity-note"></dd>
-        <dt>生成时间</dt><dd id="order-time"></dd>
+      <dl class="maintenance-draft" id="draft" hidden>
+        <div><dt>状态</dt><dd id="order-status"></dd></div>
+        <div><dt>处置建议</dt><dd id="recommendation"></dd></div>
+        <div><dt>建议优先级</dt><dd id="priority"></dd></div>
+        <div><dt>依据</dt><dd id="rationale"></dd></div>
+        <div><dt>工程量</dt><dd id="quantity-note"></dd></div>
+        <div><dt>生成时间</dt><dd id="order-time"></dd></div>
       </dl>
     </section>
     <section>

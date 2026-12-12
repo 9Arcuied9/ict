@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="ui/console.css">
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/assistant.css">
+<link rel="stylesheet" href="ui/record.css">
 </head>
 <body>
 <header class="mast"><div class="wrap mast-inner">
@@ -76,6 +77,6 @@
 <p><b>从证据到工单</b>拿不准是否重复时，进入候选复核选两份档案比对。需要养护跟进时，从档案详情进入工单。</p></div></details>
 </main>
 <footer class="wrap"><span>路医生 <b>RoadSense</b></span><span>道路巡检工作台</span></footer>
-<dialog id="detail" aria-labelledby="detail-title"><div class="dialog-head"><span class="kicker dark">病害档案</span><button class="close" id="close" aria-label="关闭档案">×</button></div><h2 id="detail-title"></h2><p id="detail-msg" role="status"></p><div id="detail-body"></div></dialog>
+<dialog id="detail" aria-labelledby="detail-title"><div class="dialog-head"><span class="kicker dark">病害档案</span><button class="close" id="close" aria-label="关闭档案">×</button></div><section class="detail-summary" aria-labelledby="detail-title"><h2 id="detail-title"></h2><dl class="fact-grid" id="detail-facts"></dl></section><p id="detail-msg" role="status"></p><div id="detail-body"></div></dialog>
 <script src="config.js"></script><script src="ui/snapshot.js"></script><script src="ui/inspection-state.js"></script><script src="ui/assistant-launcher.js"></script><script src="ui/maintenance.js"></script><script src="ui/console.js"></script><script src="ui/gallery.js"></script>
 </body></html>
