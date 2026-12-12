@@ -12,7 +12,7 @@ VIDEO_START = None
 
 # 使用同一个输出目录，让下一趟能继续匹配历史档案。
 OUTPUT_ROOT = r"output\inspections"
-WEIGHTS_PATH = r"results\20261121T164112Z-9daac18b\detect\weights\best.pt"
+WEIGHTS_PATH = r"results\bestm.pt"
 DEVICE = "cpu"
 
 PROJECT_ROOT = Path(__file__).resolve().parent
