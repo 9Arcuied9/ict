@@ -42,6 +42,7 @@
 </style>
 <link rel="stylesheet" href="../ui/map-surface.css">
 <link rel="stylesheet" href="../ui/brand.css">
+<link rel="stylesheet" href="../ui/assistant.css">
 </head>
 <body>
 <header class="map-mast"><a class="brand" id="brand-home" href="../overview.html" aria-label="路医生巡检总览"><span class="brandmark" aria-hidden="true"></span>路医生 <small>RoadSense</small></a><nav aria-label="巡检导航"><a id="home-link" href="../overview.html">巡检总览</a><a id="archives-link" href="../overview.html#archive">病害档案</a></nav></header>
@@ -314,5 +315,6 @@ if (startParams.get('source') === 'snapshot') $('source').value = 'snapshot';
 loadRecords();
 loadMap().catch(error => showMessage('底图加载失败：' + error.message + ' 可展开列表查看巡检结果。'));
 </script>
+<script src="../ui/assistant-launcher.js"></script>
 </body>
 </html>

@@ -16,6 +16,7 @@
   input, button { font: inherit; padding: 5px 10px; border-radius: 4px; border: 1px solid #859696 }
   input { width: 10ch }
   button { color: white; background: #215e56; cursor: pointer }
+  button:disabled { opacity: .65; cursor: default }
   article { margin-top: 24px; padding: 24px; background: white; border: 1px solid #d6e0df }
   dt { color: #54696a; font-size: .88rem }
   dd { margin: 2px 0 0; font-variant-numeric: tabular-nums }
@@ -23,6 +24,10 @@
   section { border-top: 1px solid #d6e0df; margin-top: 22px; padding-top: 16px }
   ol { padding-left: 1.6em; margin: 0 }
   li { margin: 8px 0; overflow-wrap: anywhere }
+  #question-form label { display: grid; gap: 4px; flex: 1 1 20rem }
+  #question { width: 100% }
+  #draft dd, #answer { white-space: pre-wrap; overflow-wrap: anywhere }
+  #draft dd { margin-bottom: 10px }
 </style>
 <main>
   <header>
@@ -42,16 +47,109 @@
     </dl>
     <section><h2>观测时间线</h2><ol id="timeline"></ol></section>
     <section id="photo" hidden><h2>代表图</h2><img id="image" alt="该病害的代表图"></section>
+    <section id="maintenance">
+      <h2>养护工单</h2>
+      <button id="generate" type="button" disabled>生成工单</button>
+      <p id="draft-status" role="status"></p>
+      <dl id="draft" hidden>
+        <dt>状态</dt><dd id="order-status"></dd>
+        <dt>处置建议</dt><dd id="recommendation"></dd>
+        <dt>建议优先级</dt><dd id="priority"></dd>
+        <dt>依据</dt><dd id="rationale"></dd>
+        <dt>工程量</dt><dd id="quantity-note"></dd>
+        <dt>生成时间</dt><dd id="order-time"></dd>
+      </dl>
+    </section>
+    <section>
+      <h2>盘古问答</h2>
+      <form id="question-form">
+        <label>问当前病害或常见养护问题
+          <input id="question" required maxlength="400" placeholder="例如：这处病害观测过几次？">
+        </label>
+        <button id="ask">提问</button>
+      </form>
+      <p id="ask-status" role="status"></p>
+      <p id="answer" aria-live="polite" hidden></p>
+    </section>
   </article>
 </main>
 <script>
   const el = id => document.getElementById(id);
   const number = new URLSearchParams(location.search).get('id') ?? '1';
   el('number').value = number;
+  const defectPath = '/api/defects/' + encodeURIComponent(number);
   const types = { D00: '纵向裂缝', D10: '横向裂缝', D20: '龟裂', D40: '坑槽' };
+
+  async function modelRequest(action, options) {
+    const response = await fetch(defectPath + '/' + action, {cache: 'no-store', ...options});
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const detail = data?.detail;
+      throw new Error(typeof detail === 'string' ? detail : '请求失败（HTTP ' + response.status + '）。');
+    }
+    return data;
+  }
+
+  function showOrder(order) {
+    if (!order) return;
+    el('order-status').textContent = order.status;
+    el('recommendation').textContent = order.recommendation;
+    el('priority').textContent = order.priority ?? '待现场核查';
+    el('rationale').textContent = order.rationale;
+    el('quantity-note').textContent = order.quantity_note;
+    el('order-time').textContent = new Date(order.created_at).toLocaleString('zh-CN');
+    el('draft').hidden = false;
+    el('generate').disabled = true;
+    el('generate').textContent = '已生成工单';
+  }
+
+  async function loadOrder() {
+    try {
+      const order = await modelRequest('work-order');
+      el('generate').disabled = Boolean(order);
+      showOrder(order);
+    } catch (error) {
+      el('draft-status').textContent = error.message;
+      el('generate').disabled = false;
+    }
+  }
+
+  el('generate').addEventListener('click', async () => {
+    el('generate').disabled = true;
+    el('draft-status').textContent = '盘古正在生成工单草稿…';
+    try {
+      showOrder(await modelRequest('work-order', {method: 'POST'}));
+      el('draft-status').textContent = '草稿已保存。';
+    } catch (error) {
+      el('draft-status').textContent = error.message;
+      el('generate').disabled = false;
+    }
+  });
+
+  el('question-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const question = el('question').value.trim();
+    if (!question || el('ask').disabled) return;
+    el('ask').disabled = true;
+    el('answer').hidden = true;
+    el('ask-status').textContent = '盘古正在回答…';
+    try {
+      const {answer} = await modelRequest('ask', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question}),
+      });
+      el('ask-status').textContent = '';
+      el('answer').textContent = answer;
+      el('answer').hidden = false;
+    } catch (error) {
+      el('ask-status').textContent = error.message;
+    } finally {
+      el('ask').disabled = false;
+    }
+  });
+
   async function showRecord() {
     if (!/^[1-9][0-9]*$/.test(number)) throw new Error('请输入有效的正整数编号。');
-    const response = await fetch('/api/defects/' + encodeURIComponent(number));
+    const response = await fetch(defectPath);
     if (response.status === 404) throw new Error('没有找到这条病害档案，请核对编号。');
     if (!response.ok) throw new Error('读取失败（HTTP ' + response.status + '），请检查数据库连接。');
     const record = await response.json();
@@ -71,6 +169,8 @@
     }
     el('record').hidden = false;
     el('message').hidden = true;
+    if (location.hash === '#maintenance') el('maintenance').scrollIntoView();
+    await loadOrder();
   }
   showRecord().catch(error => { el('message').textContent = error.message; });
 </script>

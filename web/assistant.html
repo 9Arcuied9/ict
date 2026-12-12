@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>盘古助手 · 路医生</title>
+  <link rel="stylesheet" href="ui/brand.css">
+  <link rel="stylesheet" href="ui/assistant.css">
+</head>
+<body class="assistant-page">
+  <aside class="assistant-sidebar" aria-label="聊天导航">
+    <a class="brand" id="assistant-home" href="overview.html"><span class="brandmark" aria-hidden="true"></span>路医生 <small>RoadSense</small></a>
+    <button type="button" id="new-assistant-chat" class="assistant-new"><span aria-hidden="true">＋</span> 新对话</button>
+    <a class="assistant-return" id="assistant-return" href="overview.html">← 返回巡检总览</a>
+  </aside>
+  <main class="assistant-main">
+    <header class="assistant-top">
+      <div><h1>盘古助手</h1><span class="assistant-model">openPangu-2.0-Flash</span></div>
+      <div id="assistant-scope" class="assistant-context" hidden>
+        <span id="assistant-defect"></span><a id="assistant-defect-link" href="overview.html">查看档案 ↗</a>
+      </div>
+    </header>
+    <div class="assistant-scroll" id="assistant-scroll">
+      <section class="assistant-welcome" id="assistant-welcome" aria-labelledby="assistant-title">
+        <div class="assistant-portrait"><img src="ui/pangu-assistant.png" alt="戴安全帽的盘古巡检机器人" width="156" height="156"></div>
+        <h2 id="assistant-title">有什么可以帮到您？</h2>
+        <p>可以问我道路病害、巡检定位和养护工单。</p>
+        <div class="assistant-starters" aria-label="常见问题">
+          <button type="button" data-question="龟裂和坑槽有什么区别？"><span>龟裂和坑槽有什么区别？</span><span aria-hidden="true">↗</span></button>
+          <button type="button" data-question="养护工单怎么生成？"><span>养护工单怎么生成？</span><span aria-hidden="true">↗</span></button>
+          <button type="button" data-question="巡检时 GPS 定位不准怎么处理？"><span>GPS 定位不准怎么处理？</span><span aria-hidden="true">↗</span></button>
+          <button type="button" data-question="这处病害一共观测了几次？" id="assistant-context-prompt" hidden><span>这处病害观测了几次？</span><span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+      <div id="assistant-messages" class="assistant-messages" role="log" aria-label="对话消息" aria-live="polite" aria-relevant="additions" hidden></div>
+    </div>
+    <div class="assistant-composer">
+      <p class="assistant-notice" id="assistant-status" role="status"></p>
+      <form id="assistant-form" class="assistant-form">
+        <label class="assistant-visually-hidden" for="assistant-message">输入消息</label>
+        <textarea id="assistant-message" rows="1" maxlength="400" placeholder="给盘古助手发消息" required></textarea>
+        <button id="assistant-send" class="assistant-send" type="submit" disabled>发送 <span aria-hidden="true">↑</span></button>
+      </form>
+      <div class="assistant-keyboard">Enter 发送 · Shift + Enter 换行</div>
+    </div>
+  </main>
+  <script src="ui/assistant-launcher.js"></script>
+  <script src="ui/assistant-chat.js"></script>
+</body>
+</html>

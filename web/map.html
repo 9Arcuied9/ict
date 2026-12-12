@@ -35,6 +35,7 @@
 </style>
 <link rel="stylesheet" href="ui/map-surface.css">
 <link rel="stylesheet" href="ui/brand.css">
+<link rel="stylesheet" href="ui/assistant.css">
 </head>
 <body>
 <header class="map-mast"><a class="brand" id="brand-home" href="overview.html" aria-label="路医生巡检总览"><span class="brandmark" aria-hidden="true"></span>路医生 <small>RoadSense</small></a><nav aria-label="巡检导航"><a id="home-link" href="overview.html">巡检总览</a><a id="archives-link" href="overview.html#archive">病害档案</a></nav></header>
@@ -231,7 +232,9 @@ async function loadMap() {
     document.head.append(script);
   });
   AMapRef = await AMapLoader.load({ key: CFG.key, version: '2.0', plugins: ['AMap.HeatMap', 'AMap.Scale'] });
-  const first = all.find(hasCoordinates);
+  const id = new URLSearchParams(location.search).get('id');
+  const selected = id && all.find(defect => String(defect.id) === id && hasCoordinates(defect));
+  const first = selected || all.find(hasCoordinates);
   const center = first ? [first.lng_gcj, first.lat_gcj] : [108.985, 34.2507];
   map = new AMapRef.Map('map', { zoom: 17, center });
   map.addControl(new AMapRef.Scale());
@@ -248,7 +251,10 @@ async function loadMap() {
     }
   }
   render();
-  if (markers.length > 1) map.setFitView(markers, false, [32, 32, 32, 32]);
+  if (selected) {
+    infoWindow.setContent(infoHtml(selected));
+    infoWindow.open(map, center);
+  } else if (markers.length > 1) map.setFitView(markers, false, [32, 32, 32, 32]);
 }
 
 async function start() {
@@ -274,5 +280,6 @@ async function start() {
 }
 start();
 </script>
+<script src="ui/assistant-launcher.js"></script>
 </body>
 </html>
