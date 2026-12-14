@@ -176,7 +176,7 @@
     $('trip-list-title').textContent = '云端处理记录';
     $('trip-gpx-guide').textContent = 'GPX 里的轨迹点需要同时包含经纬度和时间戳。视频的开录时间按北京时间填写。';
     $('trip-last-title').textContent = '查看识别结果';
-    $('trip-last-guide').textContent = '同一病害沿用原编号并新增一条观测。处理完成后可打开病害地图，或点击编号查看档案。没有可靠 GPS 的结果只显示在档案中。';
+    $('trip-last-guide').textContent = '重复上传同一视频会复用原结果。不同视频确认是同一处病害时，会在原档案新增一条观测。处理完成后可打开病害地图，或点击编号查看档案。没有可靠 GPS 的结果只显示在档案中。';
     submit.textContent = '上传并开始处理';
     submit.disabled = true;
     progress.max = 100;

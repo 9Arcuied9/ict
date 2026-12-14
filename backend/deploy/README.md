@@ -60,6 +60,8 @@ sudo systemctl reload nginx
 
 有定位的观测先和 RDS 中已有的病害比对。系统在 15 米内结合类别、道路侧别、航向及代表图匹配。只有能唯一确认的旧病害才沿用原编号并新增观测。新病害或无法可靠匹配的结果单独建档。数据库事务提交后，有坐标的结果可在地图查看，缺少定位的结果保留在档案中。处理结束后清理原始上传文件。
 
+再次提交内容完全相同的视频时，后台根据 RDS 中保存的 SHA-256 复用原病害编号和 GPS 结果。旧任务没有视频哈希时，只有整趟观测的时间、坐标、跟踪编号、类别和代表图完全一致才复用原结果。部署新版后台前先对已有数据库重跑 `backend/trip_ingest.sql`。
+
 后台程序使用独立 Linux 用户和数据库账号。迁移管理员执行 `backend/trip_ingest.sql`，只授予处理账号读取、新增巡检记录和更新已有病害观测时间与次数的权限。配置 `/etc/roadsense/worker.env`，权限设为 `0600`。在独立虚拟环境安装 CPU 版 PyTorch、torchvision 和 `backend/deploy/requirements-worker.txt`，安装 FFmpeg。将项目的 `results/bestm.pt` 放在 `/etc/roadsense/models/bestm.pt`，并核对文件哈希。
 
 Web 服务和后台须用 `ROADSENSE_TRIP_ROOT` 指向同一目录。首次部署时创建由 `roadsense` 组共用的 `2770` 目录，并用 `0660` 权限预建空的 `trips.sqlite`，让两个非 root 服务都能写入。Web 服务使用 `UMask=0007`，使后台可读取上传文件。升级时保留已有任务库。
