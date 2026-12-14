@@ -1,0 +1,35 @@
+[Unit]
+Description=RoadSense inspection clip processor
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=roadsense-worker
+Group=roadsense
+WorkingDirectory=/opt/roadsense
+EnvironmentFile=/etc/roadsense/worker.env
+Environment=ROADSENSE_TRIP_ROOT=/var/lib/roadsense-trips
+Environment=ROADSENSE_TRIP_WEIGHTS=/etc/roadsense/models/bestm.pt
+Environment=YOLO_CONFIG_DIR=/tmp/roadsense-yolo
+Environment=MPLCONFIGDIR=/tmp/roadsense-mpl
+Environment=OMP_NUM_THREADS=1
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=MKL_NUM_THREADS=1
+ExecStart=/opt/roadsense-worker-venv/bin/python -m backend.trip_worker
+Restart=on-failure
+RestartSec=5s
+Nice=10
+CPUQuota=65%
+MemoryHigh=320M
+MemoryMax=392M
+MemorySwapMax=1000M
+OOMScoreAdjust=300
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/roadsense-trips
+UMask=0007
+
+[Install]
+WantedBy=multi-user.target

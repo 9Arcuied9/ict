@@ -1,0 +1,5 @@
+# Install the CPU-only torch 2.10.0 and torchvision 0.25.0 wheels first.
+ultralytics==8.4.216
+lap>=0.5.12,<1
+psycopg[binary]>=3.2,<4
+defusedxml>=0.7,<1

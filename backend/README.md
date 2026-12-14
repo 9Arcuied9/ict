@@ -21,6 +21,8 @@
 
 ## 接到华为云 RDS PostgreSQL
 
+已有 RDS 数据库、希望队友通过同一地址访问时，参见 [华为云 ECS 部署](deploy/README.md)。
+
 1. 在华为云准备 **RDS for PostgreSQL** 实例，为项目创建独立数据库，例如 `road_inspection`，让导入账号成为该库的所有者。表和索引由首次导入自动创建。前端调用 HTTP 接口，只有后端和导入程序需要数据库账号。
 2. 选择能访问实例内网的运行位置，例如与 RDS 同区域、同 VPC 的 ECS，并在安全组中允许后端来源访问实例的数据库端口。使用 RDS 内网地址时，本地电脑需要有通往该 VPC 的网络连接。也可以把项目、CSV 和同级的 `crops/` 传到 ECS 后执行导入。
 3. 在 RDS 实例的“连接管理”里记下读写地址、端口，下载并解压 SSL 证书。下面的 Windows 示例使用华为云内网 IP 连接示例中的 `verify-ca`。使用与证书匹配的主机名时，可以设为 `verify-full`。 [华为云连接指南](https://support.huaweicloud.com/qs-rds-pg/rds_02_0016.html) · [PostgreSQL 证书校验说明](https://www.postgresql.org/docs/current/libpq-ssl.html)

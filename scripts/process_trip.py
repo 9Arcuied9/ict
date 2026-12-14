@@ -17,6 +17,7 @@ from .inspection_archive import FIELDS, iter_archives
 
 
 OBSERVATION_FIELDS = ('event_id', 'class', 'lat', 'lon', 'captured_at', 'peak_s', 'gps_quality')
+INCOMPATIBLE_MATCHES = {'class_conflict', 'road_side_conflict', 'heading_conflict'}
 
 
 def _read_archive(path):
@@ -44,12 +45,13 @@ def _match_trip(observations, archives, output_root):
             plans.append((obs, None, 'new_without_location'))
             continue
         nearby = [ref for ref in references if distance_m(obs['lat'], obs['lon'], ref['lat'], ref['lon']) <= 15]
-        strong = [ref['defect_id'] for ref in nearby
-                  if match_appearance(obs, ref, 0.8, features)[1] == 'strong']
+        comparisons = {ref['defect_id']: match_appearance(obs, ref, 0.8, features)[1] for ref in nearby}
+        compatible = [status for status in comparisons.values() if status not in INCOMPATIBLE_MATCHES]
+        strong = [defect_id for defect_id, status in comparisons.items() if status == 'strong']
         strong_claims.update(strong)
         if same_trip_ids.intersection(obs['possible_duplicate_of'].split('|')):
             plans.append((obs, None, 'new_within_trip'))
-        elif len(nearby) == len(strong) == 1:
+        elif len(compatible) == len(strong) == 1:
             plans.append((obs, strong[0], 'auto_match'))
         else:
             plans.append((obs, None, 'new_unmatched' if nearby else 'new'))

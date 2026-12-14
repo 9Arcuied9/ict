@@ -1,5 +1,7 @@
+from contextlib import asynccontextmanager
 from datetime import datetime
 from mimetypes import add_type
+from os import environ
 from pathlib import Path as FilePath
 from typing import Annotated, Literal
 from urllib.parse import urlencode
@@ -13,29 +15,53 @@ from pydantic import BaseModel
 
 from web.coords import wgs84_to_gcj02
 
-from .db import connect
+from .db import connect, connect as connect_direct, create_pool
 from .maintenance import (
     AssistantQuestion, DefectAnswer, DefectQuestion, QUANTITY_NOTE, WorkOrder,
     answer_question, assistant_answer, propose_order, question_context,
 )
 from .pangu import MODEL_ID, PanguConfigurationError, PanguError
+from .trip_upload import router as trip_router
 
 
-app = FastAPI(title='道路病害详情 API', version='1.0')
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    if environ.get('INSPECTION_DB_POOL') != '1':
+        yield
+        return
+
+    with create_pool() as pool:
+        application.state.database_pool = pool
+        try:
+            yield
+        finally:
+            application.state.database_pool = None
+
+
+app = FastAPI(title='道路病害详情 API', version='1.0', lifespan=lifespan)
+app.include_router(trip_router)
 app.state.work_order_writes = True
 DefectId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 WEB_ROOT = FilePath(__file__).resolve().parents[1] / 'web'
+SNAPSHOT_ROOT = WEB_ROOT / 'local-preview'
 add_type('text/javascript', '.js')
 app.mount('/ui', StaticFiles(directory=WEB_ROOT / 'ui'), name='road-ui')
-app.mount('/local-preview', StaticFiles(directory=WEB_ROOT / 'local-preview'), name='snapshot-preview')
+if SNAPSHOT_ROOT.is_dir():
+    app.mount('/local-preview', StaticFiles(directory=SNAPSHOT_ROOT), name='snapshot-preview')
+
+
+def connect():
+    pool = getattr(app.state, 'database_pool', None)
+    return pool.connection() if pool is not None else connect_direct()
 
 
 def ui_page(request: Request, filename: str):
     path = '/' + filename
-    source = request.query_params.get('source')
-    if request.url.path != path or source not in ('database', 'snapshot'):
+    requested_source = request.query_params.get('source')
+    source = 'snapshot' if requested_source == 'snapshot' and SNAPSHOT_ROOT.is_dir() else 'database'
+    if request.url.path != path or requested_source != source:
         params = [(key, value) for key, value in request.query_params.multi_items() if key != 'source']
-        params.append(('source', 'snapshot' if source == 'snapshot' else 'database'))
+        params.append(('source', source))
         return RedirectResponse(path + '?' + urlencode(params))
     return FileResponse(WEB_ROOT / filename, media_type='text/html')
 
@@ -162,8 +188,9 @@ def defect_detail(defect_id: DefectId):
 @app.get('/api/defects/{defect_id}/image', response_class=Response,
          responses={200: {'content': {'image/jpeg': {}}}}, summary='查看该处病害的代表图')
 def defect_image(defect_id: DefectId):
-    with connect() as conn:
-        row = conn.execute("""
+    # PostgreSQL's text representation doubles the size of a JPEG bytea in transit.
+    with connect() as conn, conn.cursor(binary=True) as cursor:
+        row = cursor.execute("""
             SELECT i.jpeg FROM inspection.images i
             JOIN inspection.defects d ON d.defect_id = i.defect_id AND d.crop = i.crop
             WHERE i.defect_id = %s

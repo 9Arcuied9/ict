@@ -128,6 +128,7 @@
     $('detail-title').textContent=code(r.id)+' · '+(types[r.type]||r.type);
     $('detail-facts').replaceChildren();
     $('detail-body').replaceChildren();$('detail-msg').textContent='正在读取档案…';
+    RoadSenseAssistant.setContext(dialog, r.id);
     if(!dialog.open)dialog.showModal();
     try {
       let detail=r;
@@ -168,7 +169,7 @@
     } catch(error){if(current===request)$('detail-msg').textContent='档案读取失败（'+error.message+'）。';}
   }
   $('close').onclick=()=>$('detail').close();
-  $('detail').addEventListener('close',()=>{request++;});
+  $('detail').addEventListener('close',()=>{request++;RoadSenseAssistant.setContext();});
   for(const [key,label] of Object.entries(types))$('type-choice').append(new Option(key+' '+label,key));
   $('type-choice').onchange=renderRows;$('search').oninput=renderRows;
   $('export').onclick=()=>{

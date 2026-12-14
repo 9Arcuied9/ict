@@ -1,0 +1,22 @@
+[Unit]
+Description=RoadSense inspection and maintenance
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=roadsense
+Group=roadsense
+WorkingDirectory=/opt/roadsense
+EnvironmentFile=/etc/roadsense/backend.env
+Environment=INSPECTION_DB_POOL=1
+ExecStart=/opt/roadsense/.venv/bin/uvicorn backend.api:app --host 127.0.0.1 --port 8000 --no-access-log
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

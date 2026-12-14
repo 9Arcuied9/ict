@@ -12,17 +12,18 @@
 <main class="wrap desk">
 <nav class="desk-tabs" aria-label="巡检作业"><a href="#upload">行程上传</a><a href="#review">候选复核</a><a href="#orders">养护工单</a></nav>
 <section id="upload">
-<header class="desk-banner"><h1>行程上传</h1><p>选择同一趟巡检的视频和 GPX 轨迹。文件保存在此浏览器，等待接入处理服务。</p></header>
+<header class="desk-banner"><h1>行程上传</h1><p id="trip-intro">选择同一趟巡检的视频和 GPX 轨迹。文件保存在此浏览器，等待接入处理服务。</p></header>
 <form id="trip-form" class="sheet"><div class="split">
 <label>巡检视频<input id="video-file" type="file" accept="video/*,.mp4,.mov,.avi,.mkv" required aria-describedby="video-tip"><small id="video-tip">选择行车记录仪或手机拍摄的原始视频。</small></label>
 <label>行程轨迹<input id="track-file" type="file" accept=".gpx,application/gpx+xml" required aria-describedby="track-tip"><small id="track-tip">从记录设备导出同一行程的 .gpx 文件。</small></label></div>
-<button class="action" type="submit">保存行程文件</button>
+<label id="trip-start-field" hidden>视频开录时间（北京时间）<input id="trip-start" type="datetime-local" step="1" aria-describedby="trip-start-tip"><small id="trip-start-tip">填视频第一帧的实际时间，用来和 GPX 对齐。</small></label>
+<button class="action" id="trip-submit" type="submit">保存行程文件</button>
 <progress id="trip-progress" max="3" value="0" aria-label="文件准备进度"></progress><output id="trip-note" role="status"></output></form>
-<section class="sheet"><h2>本机行程</h2><ul id="trip-list"></ul></section>
+<section class="sheet"><h2 id="trip-list-title">本机行程</h2><ul id="trip-list"></ul></section>
 <aside class="field-guide"><h2><i class="guide-sign sign-route" aria-hidden="true"></i>行程准备指南</h2>
 <ol class="route-stops"><li><strong>核对拍摄时段</strong><p>同一路段可能走过多次。先核对日期和出发时间，再把视频与轨迹配成一组。</p></li>
-<li><strong>检查轨迹点</strong><p>保存时会检查 GPX 中的经纬度。若提示缺少轨迹点，请重新导出含实际行驶轨迹的 GPX。</p></li>
-<li><strong>取回原文件</strong><p>在「本机行程」里分别取回视频和轨迹。文件准备进度走完，表示这对文件已存入当前浏览器。</p></li></ol></aside></section>
+<li><strong>检查轨迹点</strong><p id="trip-gpx-guide">保存时会检查 GPX 中的经纬度。若提示缺少轨迹点，请重新导出含实际行驶轨迹的 GPX。</p></li>
+<li><strong id="trip-last-title">取回原文件</strong><p id="trip-last-guide">在「本机行程」里分别取回视频和轨迹。文件准备进度走完，表示这对文件已存入当前浏览器。</p></li></ol></aside></section>
 <section id="review" hidden>
 <header class="desk-banner"><h1>候选复核</h1><p>选择两份档案，并排核对现场图。结论保存在此浏览器，供后续归档。</p></header>
 <div class="sheet"><div class="split">

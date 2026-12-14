@@ -13,6 +13,7 @@
   }
   $('order-map').href = $('map-link').href;
   $('photo-close').onclick = () => $('photo-view').close();
+  $('photo-view').addEventListener('close', () => RoadSenseAssistant.setContext());
 
   function route() {
     const pages = ['upload','review','orders'];
@@ -41,7 +42,9 @@
       expand.onclick = () => {
         $('photo-title').textContent = label(record) + ' · 现场图';
         $('full-photo').alt = image.alt; $('full-photo').src = record.image_url;
-        $('photo-view').showModal();
+        const photo = $('photo-view');
+        RoadSenseAssistant.setContext(photo, record.id);
+        photo.showModal();
       };
       const image = new Image(); image.src = record.image_url;
       image.className = 'evidence'; image.alt = label(record) + ' 现场证据';
@@ -156,6 +159,134 @@
   }
   loadRecords();
   window.addEventListener('storage', () => { orderEditor(); orderList(); review(); });
+
+  if (source === 'database') {
+    cloudTrips();
+    return;
+  }
+
+  function cloudTrips() {
+    const form = $('trip-form'), submit = $('trip-submit'), note = $('trip-note');
+    const list = $('trip-list'), progress = $('trip-progress');
+    const statuses = {queued:'排队中',processing:'识别、定位与跨行程比对中',completed:'已完成',failed:'处理失败'};
+    let limits = null, sending = false, refreshTimer = null;
+    $('trip-intro').textContent = '提交同一趟巡检的视频和 GPX。识别结果与历史档案比对去重后，写入数据库并更新地图。';
+    $('trip-start-field').hidden = false;
+    $('trip-start').required = true;
+    $('trip-list-title').textContent = '云端处理记录';
+    $('trip-gpx-guide').textContent = 'GPX 里的轨迹点需要同时包含经纬度和时间戳。视频的开录时间按北京时间填写。';
+    $('trip-last-title').textContent = '查看识别结果';
+    $('trip-last-guide').textContent = '同一病害沿用原编号并新增一条观测。处理完成后可打开病害地图，或点击编号查看档案。没有可靠 GPS 的结果只显示在档案中。';
+    submit.textContent = '上传并开始处理';
+    submit.disabled = true;
+    progress.max = 100;
+    progress.setAttribute('aria-label','文件上传进度');
+
+    function render(jobs) {
+      list.replaceChildren();
+      if (!jobs.length) list.textContent = '尚无处理记录。';
+      for (const job of jobs) {
+        const item = document.createElement('li');
+        const title = document.createElement('strong');
+        title.textContent = job.name;
+        const status = document.createElement('span');
+        status.className = 'trip-job-status';
+        status.dataset.status = job.status;
+        status.textContent = statuses[job.status] || job.status;
+        const detail = document.createElement('p');
+        detail.className = 'trip-job-detail';
+        detail.textContent = new Date(job.created_at).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai'})
+          + (job.message ? ' · ' + job.message : '');
+        item.append(title, status, detail);
+        if (job.defect_ids.length) {
+          const map = document.createElement('a');
+          map.className = 'trip-job-link';
+          map.href = 'map.html?source=database&id=' + encodeURIComponent(job.defect_ids[0]);
+          map.textContent = '在地图查看';
+          item.append(map);
+        }
+        for (const id of job.defect_ids.slice(0, 8)) {
+          const link = document.createElement('a');
+          link.className = 'trip-job-link';
+          link.href = 'overview.html?source=database&id=' + encodeURIComponent(id) + '#archive';
+          link.textContent = 'RD-' + String(id).padStart(4, '0');
+          item.append(link);
+        }
+        if (job.defect_ids.length > 8) {
+          const link = document.createElement('a');
+          link.className = 'trip-job-link';
+          link.href = 'overview.html?source=database#archive';
+          link.textContent = '查看全部档案';
+          item.append(link);
+        }
+        list.append(item);
+      }
+    }
+
+    async function refresh() {
+      clearTimeout(refreshTimer);
+      if ($('upload').hidden) return;
+      try {
+        const response = await fetch('/api/trips');
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || '无法读取处理记录。');
+        limits = data;
+        $('video-tip').textContent = '建议 MP4，最长 ' + data.max_seconds
+          + ' 秒、1080p、' + data.video_bytes / 1024**2 + ' MiB。';
+        render(data.jobs);
+      } catch (error) {
+        limits = null;
+        list.textContent = error instanceof TypeError ? '无法连接云端处理服务。' : error.message;
+      } finally {
+        submit.disabled = sending || !limits;
+        if (!$('upload').hidden) refreshTimer = setTimeout(refresh, 5000);
+      }
+    }
+
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (sending || !limits) return;
+      const video = $('video-file').files[0], track = $('track-file').files[0];
+      if (!video?.size || video.size > limits.video_bytes || !track?.size || track.size > limits.track_bytes) {
+        note.textContent = '视频或轨迹为空，或者超过上传大小限制。';
+        return;
+      }
+      const date = $('trip-start').value;
+      const body = new FormData();
+      body.append('video', video);
+      body.append('track', track);
+      body.append('start', (date.length === 16 ? date + ':00' : date) + '+08:00');
+      sending = submit.disabled = true;
+      progress.value = 0;
+      note.textContent = '正在上传视频和轨迹…';
+      try {
+        await new Promise((resolve, reject) => {
+          const upload = new XMLHttpRequest();
+          upload.open('POST', '/api/trips');
+          upload.responseType = 'json';
+          upload.timeout = 600000;
+          upload.upload.onprogress = event => {
+            if (event.lengthComputable) progress.value = Math.round(event.loaded / event.total * 100);
+          };
+          upload.onload = () => upload.status === 202 ? resolve() : reject(new Error(
+            upload.response?.detail || (upload.status === 413 ? '上传文件超过大小限制。' : '上传失败，请重试。')
+          ));
+          upload.onerror = upload.ontimeout = () => reject(new Error('上传连接中断，请重试。'));
+          upload.send(body);
+        });
+        progress.value = 100;
+        note.textContent = '文件已上传。可以离开此页，稍后回来查看处理结果。';
+        form.reset();
+      } catch (error) {
+        note.textContent = error.message;
+      } finally {
+        sending = false;
+        await refresh();
+      }
+    };
+    window.addEventListener('hashchange', refresh);
+    refresh();
+  }
 
   // Persist the pair atomically, including the files needed for a later submission.
   const database = new Promise((resolve,reject) => {

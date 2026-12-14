@@ -96,3 +96,9 @@
   .desk-banner::after {inset:0 0 auto auto;width:38%;height:54px;background-size:contain;opacity:.8}
   .field-guide {padding:14px 16px}
 }
+.desk #trip-start-field {margin:12px 0}
+.desk #trip-start {width:min(100%,275px)}
+#trip-list .trip-job-status {display:inline-block;margin:0 0 0 8px;padding:2px 7px;border-radius:7px;background:#e6eee2;color:#27533d;font-size:12px}
+#trip-list .trip-job-status[data-status="failed"] {background:#f2e1d8;color:#853f27}
+#trip-list .trip-job-detail {margin:3px 0 0;color:#4f6658;font-size:13px}
+#trip-list .trip-job-link {display:inline-block;margin:4px 10px 2px 0;font-size:13px}
